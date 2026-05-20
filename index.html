@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水果跷跷板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            height: 100vh;
+            color: #5a3921;
+        }
+        
+        #container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            text-align: center;
+            border-bottom: 3px solid #ff9966;
+        }
+        
+        h1 {
+            color: #ff6600;
+            margin-bottom: 5px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #996633;
+            font-size: 16px;
+        }
+        
+        #main-content {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        #seesaw-area {
+            flex: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+        
+        #seesaw-container {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            height: 80%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #seesaw-base {
+            position: absolute;
+            bottom: 15%;
+            width: 200px;
+            height: 30px;
+            background-color: #8B4513;
+            border-radius: 10px;
+            z-index: 1;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        #seesaw-pillar {
+            position: absolute;
+            bottom: 15%;
+            width: 20px;
+            height: 250px;
+            background-color: #A0522D;
+            border-radius: 5px;
+            z-index: 2;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        #seesaw-beam {
+            position: absolute;
+            width: 600px;
+            height: 15px;
+            background-color: #654321;
+            border-radius: 10px;
+            z-index: 3;
+            transform-origin: center center;
+            transition: transform 0.8s ease;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        #seesaw-pivot {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            z-index: 4;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .seesaw-seat {
+            position: absolute;
+            width: 160px;
+            height: 80px;
+            background-color: rgba(139, 69, 19, 0.8);
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            border: 3px solid #8B4513;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            z-index: 5;
+            cursor: pointer;
+        }
+        
+        #left-seat {
+            top: 50%;
+            left: 0;
+            transform: translate(-50%, -50%);
+        }
+        
+        #right-seat {
+            top: 50%;
+            right: 0;
+            transform: translate(50%, -50%);
+        }
+        
+        .seat-string {
+            position: absolute;
+            width: 4px;
+            background-color: #8B4513;
+            z-index: 4;
+        }
+        
+        #left-string {
+            height: 80px;
+            top: 50%;
+            left: 0;
+            transform: translate(-50%, -100%);
+        }
+        
+        #right-string {
+            height: 80px;
+            top: 50%;
+            right: 0;
+            transform: translate(50%, -100%);
+        }
+        
+        .fruit-on-seat {
+            font-size: 30px;
+            margin: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.3));
+            position: relative;
+        }
+        
+        .fruit-on-seat:hover {
+            transform: scale(1.1);
+        }
+        
+        #fruit-tray {
+            width: 280px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: -5px 5px 20px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+            border: 3px solid #ff9966;
+        }
+        
+        .tray-section {
+            margin-bottom: 25px;
+        }
+        
+        h2 {
+            color: #ff6600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed #ff9966;
+            font-size: 22px;
+        }
+        
+        .fruit-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .fruit-option {
+            background: linear-gradient(to bottom, #fff9e6, #ffeccc);
+            border: 3px solid #ffcc99;
+            border-radius: 15px;
+            padding: 15px 5px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        
+        .fruit-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(255, 102, 0, 0.2);
+            border-color: #ff9966;
+        }
+        
+        .fruit-option:active {
+            cursor: grabbing;
+            transform: translateY(-2px);
+        }
+        
+        .fruit-icon {
+            font-size: 45px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .fruit-name {
+            font-weight: bold;
+            color: #cc6600;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .balance-display {
+            background-color: #fff5e6;
+            padding: 18px;
+            border-radius: 15px;
+            margin-top: 15px;
+            border: 2px solid #ffcc99;
+            text-align: center;
+        }
+        
+        .balance-status {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 12px;
+            transition: all 0.5s;
+        }
+        
+        .balanced {
+            background-color: #e6ffcc;
+            color: #339900;
+            border: 2px solid #99cc66;
+        }
+        
+        .tilt-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 15px;
+            font-size: 24px;
+        }
+        
+        .tilt-arrow {
+            font-size: 32px;
+            margin: 0 10px;
+        }
+        
+        #instructions {
+            background-color: #fff5e6;
+            padding: 18px;
+            border-radius: 15px;
+            margin-top: 15px;
+            font-size: 14px;
+            border: 2px dashed #ffcc99;
+        }
+        
+        #instructions h3 {
+            color: #ff6600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        #instructions ul {
+            padding-left: 20px;
+        }
+        
+        #instructions li {
+            margin-bottom: 8px;
+            color: #663300;
+        }
+        
+        #control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            flex: 1;
+            background: linear-gradient(to bottom, #ff9966, #ff6600);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(255, 102, 0, 0.3);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to bottom, #ffcc99, #ff9966);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #996633;
+            font-size: 14px;
+            border-top: 2px solid #ff9966;
+        }
+        
+        @media (max-width: 1024px) {
+            #main-content {
+                flex-direction: column;
+                padding: 10px;
+            }
+            
+            #seesaw-area {
+                min-height: 400px;
+            }
+            
+            #fruit-tray {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .fruit-options {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            #seesaw-beam {
+                width: 500px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+            }
+            
+            #seesaw-beam {
+                width: 400px;
+            }
+            
+            .seesaw-seat {
+                width: 130px;
+                height: 70px;
+            }
+            
+            .fruit-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .fruit-icon {
+                font-size: 40px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            #seesaw-beam {
+                width: 300px;
+            }
+            
+            .seesaw-seat {
+                width: 110px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <header>
+            <h1>🍎 水果跷跷板 🍎</h1>
+            <p class="subtitle">拖拽水果到跷跷板，观察有趣的倾斜变化！</p>
+        </header>
+        
+        <div id="main-content">
+            <div id="seesaw-area">
+                <div id="seesaw-container">
+                    <!-- 跷跷板主体 -->
+                    <div id="seesaw-base"></div>
+                    <div id="seesaw-pillar"></div>
+                    <div id="seesaw-beam"></div>
+                    <div id="seesaw-pivot"></div>
+                    
+                    <!-- 座位悬挂线 -->
+                    <div id="left-string" class="seat-string"></div>
+                    <div id="right-string" class="seat-string"></div>
+                    
+                    <!-- 左座位区域 -->
+                    <div id="left-seat" class="seesaw-seat"></div>
+                    
+                    <!-- 右座位区域 -->
+                    <div id="right-seat" class="seesaw-seat"></div>
+                </div>
+            </div>
+            
+            <div id="fruit-tray">
+                <div class="tray-section">
+                    <h2>水果选择</h2>
+                    <div class="fruit-options">
+                        <div class="fruit-option" data-fruit="watermelon" data-weight="4">
+                            <span class="fruit-icon">🍉</span>
+                            <div class="fruit-name">西瓜</div>
+                        </div>
+                        <div class="fruit-option" data-fruit="pineapple" data-weight="2">
+                            <span class="fruit-icon">🍍</span>
+                            <div class="fruit-name">凤梨</div>
+                        </div>
+                        <div class="fruit-option" data-fruit="peach" data-weight="1">
+                            <span class="fruit-icon">🍑</span>
+                            <div class="fruit-name">桃子</div>
+                        </div>
+                        <div class="fruit-option" data-fruit="remove" data-weight="0">
+                            <span class="fruit-icon">🗑️</span>
+                            <div class="fruit-name">清空</div>
+                        </div>
+                    </div>
+                    
+                    <div class="balance-display">
+                        <div id="balance-status" class="balance-status balanced">
+                            ⚖️ 跷跷板平衡
+                        </div>
+                        
+                        <div class="tilt-indicator">
+                            <span id="left-arrow" class="tilt-arrow">⬅️</span>
+                            <span id="tilt-text">平衡</span>
+                            <span id="right-arrow" class="tilt-arrow">➡️</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tray-section">
+                    <h2>操作指南</h2>
+                    <div id="instructions">
+                        <ul>
+                            <li>拖拽水果到跷跷板座位</li>
+                            <li>点击座位上的水果可移除</li>
+                            <li>观察跷跷板如何倾斜</li>
+                            <li>点击清空按钮重新开始</li>
+                        </ul>
+                    </div>
+                    
+                    <div id="control-buttons">
+                        <button id="reset-btn" class="control-btn">清空跷跷板</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>水果跷跷板游戏 | 探索水果之间的有趣互动</p>
+        </footer>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const seesawBeam = document.getElementById('seesaw-beam');
+        const leftSeat = document.getElementById('left-seat');
+        const rightSeat = document.getElementById('right-seat');
+        const balanceStatus = document.getElementById('balance-status');
+        const leftArrow = document.getElementById('left-arrow');
+        const rightArrow = document.getElementById('right-arrow');
+        const tiltText = document.getElementById('tilt-text');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // 水果数据
+        const fruits = {
+            watermelon: { emoji: '🍉', name: '西瓜', weight: 4, color: '#27ae60' },
+            pineapple: { emoji: '🍍', name: '凤梨', weight: 2, color: '#f39c12' },
+            peach: { emoji: '🍑', name: '桃子', weight: 1, color: '#e74c3c' }
+        };
+        
+        // 存储座位上的水果
+        let leftSeatFruits = [];
+        let rightSeatFruits = [];
+        
+        // 计算座位总重量
+        function calculateTotalWeight(fruitsArray) {
+            return fruitsArray.reduce((total, fruit) => total + fruit.weight, 0);
+        }
+        
+        // 更新跷跷板倾斜角度
+        function updateSeesawTilt() {
+            const leftWeight = calculateTotalWeight(leftSeatFruits);
+            const rightWeight = calculateTotalWeight(rightSeatFruits);
+            const diff = leftWeight - rightWeight;
+            
+            // 计算倾斜角度（最大15度）
+            let tiltAngle = 0;
+            const maxWeightDiff = 8; // 最大重量差（2个西瓜）
+            const maxTiltAngle = 15; // 最大倾斜角度
+            
+            if (diff !== 0) {
+                // 左边重时，左边下沉，横梁顺时针旋转（负角度）
+                // 右边重时，右边下沉，横梁逆时针旋转（正角度）
+                tiltAngle = -(diff / maxWeightDiff) * maxTiltAngle;
+                // 限制角度在最大值范围内
+                tiltAngle = Math.max(-maxTiltAngle, Math.min(maxTiltAngle, tiltAngle));
+            }
+            
+            // 应用倾斜角度
+            seesawBeam.style.transform = `rotate(${tiltAngle}deg)`;
+            
+            // 更新跷跷板状态和箭头指示
+            if (diff === 0) {
+                balanceStatus.textContent = "⚖️ 跷跷板平衡";
+                balanceStatus.className = "balance-status balanced";
+                leftArrow.style.opacity = "0.3";
+                rightArrow.style.opacity = "0.3";
+                tiltText.textContent = "平衡";
+            } else if (diff > 0) {
+                balanceStatus.textContent = "⬅️ 左边下沉";
+                balanceStatus.className = "balance-status balanced";
+                leftArrow.style.opacity = "1";
+                rightArrow.style.opacity = "0.3";
+                tiltText.textContent = "左边下沉";
+            } else {
+                balanceStatus.textContent = "➡️ 右边下沉";
+                balanceStatus.className = "balance-status balanced";
+                leftArrow.style.opacity = "0.3";
+                rightArrow.style.opacity = "1";
+                tiltText.textContent = "右边下沉";
+            }
+        }
+        
+        // 渲染座位上的水果
+        function renderSeatFruits() {
+            // 清空座位
+            leftSeat.innerHTML = '';
+            rightSeat.innerHTML = '';
+            
+            // 如果座位为空，显示提示文本
+            if (leftSeatFruits.length === 0) {
+                leftSeat.innerHTML = '<div style="color:#fff; font-size:14px; text-align:center; padding-top:15px;">拖拽水果到此处</div>';
+            }
+            
+            if (rightSeatFruits.length === 0) {
+                rightSeat.innerHTML = '<div style="color:#fff; font-size:14px; text-align:center; padding-top:15px;">拖拽水果到此处</div>';
+            }
+            
+            // 渲染左座位水果
+            leftSeatFruits.forEach((fruit, index) => {
+                const fruitEl = document.createElement('div');
+                fruitEl.className = 'fruit-on-seat';
+                fruitEl.innerHTML = fruit.emoji;
+                fruitEl.dataset.index = index;
+                fruitEl.dataset.side = 'left';
+                
+                // 点击移除水果
+                fruitEl.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const side = this.dataset.side;
+                    const index = parseInt(this.dataset.index);
+                    
+                    if (side === 'left') {
+                        leftSeatFruits.splice(index, 1);
+                    } else {
+                        rightSeatFruits.splice(index, 1);
+                    }
+                    
+                    renderSeatFruits();
+                    updateSeesawTilt();
+                });
+                
+                leftSeat.appendChild(fruitEl);
+            });
+            
+            // 渲染右座位水果
+            rightSeatFruits.forEach((fruit, index) => {
+                const fruitEl = document.createElement('div');
+                fruitEl.className = 'fruit-on-seat';
+                fruitEl.innerHTML = fruit.emoji;
+                fruitEl.dataset.index = index;
+                fruitEl.dataset.side = 'right';
+                
+                // 点击移除水果
+                fruitEl.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const side = this.dataset.side;
+                    const index = parseInt(this.dataset.index);
+                    
+                    if (side === 'left') {
+                        leftSeatFruits.splice(index, 1);
+                    } else {
+                        rightSeatFruits.splice(index, 1);
+                    }
+                    
+                    renderSeatFruits();
+                    updateSeesawTilt();
+                });
+                
+                rightSeat.appendChild(fruitEl);
+            });
+        }
+        
+        // 重置跷跷板
+        function resetSeesaw() {
+            leftSeatFruits = [];
+            rightSeatFruits = [];
+            renderSeatFruits();
+            updateSeesawTilt();
+        }
+        
+        // 初始化事件监听
+        function initEventListeners() {
+            // 为水果选项添加拖拽事件
+            document.querySelectorAll('.fruit-option').forEach(option => {
+                // 设置可拖拽
+                option.setAttribute('draggable', 'true');
+                
+                option.addEventListener('dragstart', function(e) {
+                    const fruitType = this.dataset.fruit;
+                    
+                    if (fruitType === 'remove') {
+                        // 清空所有水果
+                        resetSeesaw();
+                        e.preventDefault();
+                        return;
+                    }
+                    
+                    if (fruits[fruitType]) {
+                        // 设置拖拽数据
+                        e.dataTransfer.setData('fruit', fruitType);
+                        e.dataTransfer.effectAllowed = 'copy';
+                        
+                        // 设置拖拽图标
+                        const dragIcon = document.createElement('div');
+                        dragIcon.innerHTML = fruits[fruitType].emoji;
+                        dragIcon.style.fontSize = '30px';
+                        dragIcon.style.position = 'absolute';
+                        dragIcon.style.top = '-100px'; // 隐藏拖拽图标
+                        document.body.appendChild(dragIcon);
+                        e.dataTransfer.setDragImage(dragIcon, 15, 15);
+                        
+                        setTimeout(() => {
+                            document.body.removeChild(dragIcon);
+                        }, 0);
+                    }
+                });
+            });
+            
+            // 座位拖放功能
+            [leftSeat, rightSeat].forEach(seat => {
+                seat.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.backgroundColor = 'rgba(160, 82, 45, 0.9)';
+                    this.style.border = '3px solid #ff6600';
+                });
+                
+                seat.addEventListener('dragleave', function() {
+                    this.style.backgroundColor = 'rgba(139, 69, 19, 0.8)';
+                    this.style.border = '3px solid #8B4513';
+                });
+                
+                seat.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.backgroundColor = 'rgba(139, 69, 19, 0.8)';
+                    this.style.border = '3px solid #8B4513';
+                    
+                    const fruitType = e.dataTransfer.getData('fruit');
+                    
+                    if (fruitType && fruits[fruitType]) {
+                        if (this.id === 'left-seat') {
+                            leftSeatFruits.push({ ...fruits[fruitType] });
+                        } else if (this.id === 'right-seat') {
+                            rightSeatFruits.push({ ...fruits[fruitType] });
+                        }
+                        
+                        renderSeatFruits();
+                        updateSeesawTilt();
+                    }
+                });
+            });
+            
+            // 重置按钮
+            resetBtn.addEventListener('click', resetSeesaw);
+            
+            // 初始渲染
+            renderSeatFruits();
+            updateSeesawTilt();
+            
+            // 添加初始示例水果
+            setTimeout(() => {
+                leftSeatFruits.push({ ...fruits.watermelon });
+                rightSeatFruits.push({ ...fruits.pineapple });
+                rightSeatFruits.push({ ...fruits.pineapple });
+                renderSeatFruits();
+                updateSeesawTilt();
+            }, 500);
+        }
+        
+        // 初始化
+        window.onload = function() {
+            initEventListeners();
+        };
+    </script>
+</body>
+</html>
